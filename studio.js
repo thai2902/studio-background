@@ -61,6 +61,8 @@ const stage = byId("stage");
 const stageWrap = byId("stage-wrap");
 const supportedRatios = ["16/9", "4/3", "9/16"];
 const storageKey = "decor-studio.scene.v1";
+const layerRanges = { size: "%", opacity: "%", rotation: "°" };
+const flipControls = { "flip-horizontal": "flipX", "flip-vertical": "flipY" };
 let sequence = 0;
 let selected = null;
 let drag = null;
@@ -68,7 +70,7 @@ let toastTimer;
 
 function makeLayer(kind) {
   const { x, y, size, opacity } = catalog[kind];
-  return { id: ++sequence, kind, x, y, size, opacity };
+  return { id: ++sequence, kind, x, y, size, opacity, rotation: 0, flipX: false, flipY: false };
 }
 
 function makeScene(preset, ratio = supportedRatios[0], items = presets[preset].items) {
@@ -84,7 +86,13 @@ function restoreScene() {
       && Array.isArray(stored.layers) && stored.layers.every((layer) => layer
         && Object.hasOwn(catalog, layer.kind)
         && ["x", "y", "size", "opacity"].every((field) => Number.isFinite(layer[field])))) {
-      stored.layers = stored.layers.map((layer) => ({ ...layer, id: ++sequence }));
+      stored.layers = stored.layers.map((layer) => ({
+        ...layer,
+        id: ++sequence,
+        rotation: Number.isFinite(layer.rotation) ? layer.rotation : 0,
+        flipX: layer.flipX === true,
+        flipY: layer.flipY === true,
+      }));
       return stored;
     }
   } catch {
@@ -182,19 +190,29 @@ function position(element, layer) {
   element.style.top = layer.y + "%";
   element.style.width = layer.size + "%";
   element.style.opacity = layer.opacity / 100;
+  element.style.setProperty("--rotation", layer.rotation + "deg");
+  element.style.setProperty("--flip-x", layer.flipX ? -1 : 1);
+  element.style.setProperty("--flip-y", layer.flipY ? -1 : 1);
+}
+
+function selectedLayer() {
+  return scene.layers.find((layer) => layer.id === selected);
 }
 
 function syncSelection() {
-  const layer = scene.layers.find((candidate) => candidate.id === selected);
+  const layer = selectedLayer();
   for (const item of document.querySelectorAll("[data-layer]")) {
     item.setAttribute("aria-pressed", Number(item.dataset.layer) === selected);
   }
   byId("selection").hidden = !layer;
   if (!layer) return;
   byId("selection-name").textContent = catalog[layer.kind].name;
-  for (const property of ["size", "opacity"]) {
+  for (const [property, unit] of Object.entries(layerRanges)) {
     byId(property).value = layer[property];
-    byId(property + "-value").textContent = layer[property] + "%";
+    byId(property + "-value").textContent = layer[property] + unit;
+  }
+  for (const [id, property] of Object.entries(flipControls)) {
+    byId(id).setAttribute("aria-pressed", layer[property]);
   }
 }
 
@@ -271,13 +289,25 @@ for (const [id, property] of [["wall-color", "wall"], ["ratio", "ratio"], ["brig
     sceneSettings();
   });
 }
-for (const property of ["size", "opacity"]) {
+function updateLayer(layer) {
+  position(byId("objects").querySelector('[data-layer="' + layer.id + '"]'), layer);
+  syncSelection();
+}
+
+for (const property of Object.keys(layerRanges)) {
   byId(property).addEventListener("input", ({ target }) => {
-    const layer = scene.layers.find((candidate) => candidate.id === selected);
+    const layer = selectedLayer();
     if (!layer) return;
     layer[property] = target.valueAsNumber;
-    position(byId("objects").querySelector('[data-layer="' + layer.id + '"]'), layer);
-    syncSelection();
+    updateLayer(layer);
+  });
+}
+for (const [id, property] of Object.entries(flipControls)) {
+  byId(id).addEventListener("click", () => {
+    const layer = selectedLayer();
+    if (!layer) return;
+    layer[property] = !layer[property];
+    updateLayer(layer);
   });
 }
 byId("remove").addEventListener("click", () => {
