@@ -25,9 +25,12 @@ const presets = {
   sun: { name: "Nắng chiều", wall: "#fff0d9", brightness: 105, items: ["window", "olive"] },
   soft: { name: "Kem dịu", wall: "#f4eee6", brightness: 108, items: ["vase"] },
   green: { name: "Xanh olive", wall: "#d1dbc0", brightness: 91, items: ["window", "vase"] },
-  lake: { name: "Hồ sớm", wall: "#ffffff", brightness: 100, items: [], image: "lake.webp" },
-  dunes: { name: "Đồi cát", wall: "#ffffff", brightness: 100, items: [], image: "dunes.webp" },
-  forest: { name: "Rừng sương", wall: "#ffffff", brightness: 100, items: [], image: "forest.webp" },
+  japandi: { name: "Gỗ sáng", wall: "#ffffff", brightness: 100, items: ["voile", "sandVase", "frame"], image: "japandi.webp" },
+  cafe: { name: "Café đất nung", wall: "#ffffff", brightness: 100, items: ["window", "amberVase", "lavender"], image: "cafe.webp" },
+  gallery: { name: "Gallery xanh", wall: "#ffffff", brightness: 100, items: ["sageCurtain", "frame", "blueVase"], image: "gallery.webp" },
+  lake: { name: "Hồ sớm", wall: "#ffffff", brightness: 100, items: [], image: "lake.webp", landscape: true },
+  dunes: { name: "Đồi cát", wall: "#ffffff", brightness: 100, items: [], image: "dunes.webp", landscape: true },
+  forest: { name: "Rừng sương", wall: "#ffffff", brightness: 100, items: [], image: "forest.webp", landscape: true },
 };
 const combinations = [
   { preset: "sun", items: ["window", "fern"] },
@@ -48,6 +51,9 @@ const combinations = [
   { preset: "lake", items: ["whiteWindow", "sageCurtain", "lavender"] },
   { preset: "dunes", items: ["rattan", "voile", "stone"] },
   { preset: "forest", items: ["archedWindow", "mist", "fern"] },
+  { preset: "japandi", items: ["whiteWindow", "rattan", "stone"] },
+  { preset: "cafe", items: ["archedWindow", "cosmos", "sandVase"] },
+  { preset: "gallery", items: ["frame", "voile", "blueVase"] },
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -126,7 +132,7 @@ function mountLibrary() {
     swatch.style.setProperty("--swatch", preset.wall);
     item.prepend(swatch);
     if (preset.image) swatch.style.setProperty("--backdrop", 'url("assets/' + preset.image + '")');
-    byId(preset.image ? "landscapes" : "presets").append(item);
+    byId(preset.landscape ? "landscapes" : "presets").append(item);
   }
   const filter = byId("asset-filter");
   const assets = byId("assets");

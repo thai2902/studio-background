@@ -21,6 +21,9 @@ h2,h3{margin:0;font-size:14px;font-weight:750}
 .presets{display:grid;gap:8px;margin:12px 0 27px}
 .preset,.asset,.layer{background:var(--white);border:1px solid var(--line);border-radius:8px;text-align:left}
 .preset{display:flex;align-items:center;gap:10px;min-height:52px;padding:6px 9px;font-size:13px;font-weight:600}
+#presets{grid-template-columns:repeat(2,minmax(0,1fr))}
+#presets .preset{display:grid;align-content:start;gap:4px;padding:4px;min-height:52px;text-align:center;font-size:11px;line-height:1.2}
+#presets .swatch{width:100%;height:24px}
 .preset[aria-pressed="true"],.layer[aria-pressed="true"]{background:#edf0e5;border-color:#aab29a}
 .swatch{width:35px;height:34px;border-radius:5px;background-color:var(--swatch);background-image:var(--backdrop,url(assets/wall.webp));background-blend-mode:multiply;background-size:cover;flex:none}
 .asset-filter{width:100%;min-height:34px;margin-top:9px;padding:4px 6px;border:1px solid var(--line);border-radius:7px;background:var(--white);color:var(--ink);font-size:13px}
