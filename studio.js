@@ -1,13 +1,25 @@
 "use strict";
 
 const catalog = {
-  olive: { name: "Cành olive", image: "olive.webp", shape: "1.52", size: 47, x: 12, y: 44, opacity: 83 },
-  window: { name: "Nắng cửa sổ", shape: "1.25", size: 67, x: 79, y: 17, opacity: 84 },
-  vase: { name: "Bình cỏ lau", image: "vase.webp", shape: "0.67", size: 18, x: 82, y: 67, opacity: 85 },
-  fern: { name: "Lá dương xỉ", image: "fern.webp", shape: "1", size: 29, x: 10, y: 75, opacity: 86 },
-  flowers: { name: "Hoa trắng", image: "flowers.webp", shape: "0.9", size: 22, x: 84, y: 70, opacity: 89 },
-  curtain: { name: "Rèm linen", image: "curtain.webp", shape: "0.66", size: 34, x: 97, y: 40, opacity: 80 },
-  mist: { name: "Sương nhẹ", style: "mist-art", shape: "2.7", size: 115, x: 48, y: 87, opacity: 72 },
+  olive: { group: "plants", name: "Cành olive", image: "olive.webp", shape: "1.52", size: 47, x: 12, y: 44, opacity: 83 },
+  window: { group: "windows", name: "Nắng cửa sổ", shape: "1.25", size: 67, x: 79, y: 17, opacity: 84 },
+  vase: { group: "vases", name: "Bình cỏ lau", image: "vase.webp", shape: "0.67", size: 18, x: 82, y: 67, opacity: 85 },
+  fern: { group: "plants", name: "Lá dương xỉ", image: "fern.webp", shape: "1", size: 29, x: 10, y: 75, opacity: 86 },
+  flowers: { group: "plants", name: "Hoa trắng", image: "flowers.webp", shape: "0.9", size: 22, x: 84, y: 70, opacity: 89 },
+  curtain: { group: "curtains", name: "Rèm linen", image: "curtain.webp", shape: "0.66", size: 34, x: 97, y: 40, opacity: 80 },
+  mist: { group: "effects", name: "Sương nhẹ", style: "mist-art", shape: "2.7", size: 115, x: 48, y: 87, opacity: 72 },
+  voile: { group: "curtains", name: "Rèm voan trắng", image: "voile.webp", shape: "0.73", size: 36, x: 3, y: 40, opacity: 93 },
+  sageCurtain: { group: "curtains", name: "Rèm xanh sage", image: "sage-curtain.webp", shape: "0.47", size: 34, x: 97, y: 38, opacity: 96 },
+  lavender: { group: "plants", name: "Hoa lavender", image: "lavender.webp", shape: "0.86", size: 21, x: 14, y: 70, opacity: 90 },
+  cosmos: { group: "plants", name: "Hoa cánh bướm", image: "cosmos.webp", shape: "0.93", size: 23, x: 85, y: 68, opacity: 94 },
+  sandVase: { group: "vases", name: "Lọ gốm cát", image: "sand-vase.webp", shape: "0.83", size: 15, x: 14, y: 77, opacity: 100 },
+  blueVase: { group: "vases", name: "Lọ gốm xanh", image: "blue-vase.webp", shape: "0.89", size: 15, x: 86, y: 77, opacity: 100 },
+  amberVase: { group: "vases", name: "Lọ thủy tinh hổ phách", image: "amber-vase.webp", shape: "0.81", size: 12, x: 86, y: 80, opacity: 100 },
+  stone: { group: "objects", name: "Bục đá travertine", image: "stone.webp", shape: "1.41", size: 23, x: 14, y: 88, opacity: 97 },
+  whiteWindow: { group: "windows", name: "Cửa sổ gỗ trắng", image: "white-window.webp", shape: "0.88", size: 38, x: 82, y: 30, opacity: 100 },
+  archedWindow: { group: "windows", name: "Cửa sổ vòm", image: "arched-window.webp", shape: "0.83", size: 35, x: 84, y: 28, opacity: 100 },
+  frame: { group: "objects", name: "Khung tranh gỗ", image: "frame.webp", shape: "1.32", size: 23, x: 24, y: 28, opacity: 100 },
+  rattan: { group: "objects", name: "Đĩa mây treo tường", image: "rattan.webp", shape: "1.00", size: 20, x: 76, y: 25, opacity: 100 },
 };
 const presets = {
   sun: { name: "Nắng chiều", wall: "#fff0d9", brightness: 105, items: ["window", "olive"] },
@@ -30,6 +42,12 @@ const combinations = [
   { preset: "dunes", items: ["window", "vase"] },
   { preset: "forest", items: ["mist", "fern"] },
   { preset: "forest", items: ["mist", "flowers", "olive"] },
+  { preset: "sun", items: ["whiteWindow", "voile", "blueVase"] },
+  { preset: "soft", items: ["frame", "cosmos", "sandVase"] },
+  { preset: "green", items: ["archedWindow", "voile", "amberVase"] },
+  { preset: "lake", items: ["whiteWindow", "sageCurtain", "lavender"] },
+  { preset: "dunes", items: ["rattan", "voile", "stone"] },
+  { preset: "forest", items: ["archedWindow", "mist", "fern"] },
 ];
 
 const byId = (id) => document.getElementById(id);
@@ -110,7 +128,9 @@ function mountLibrary() {
     if (preset.image) swatch.style.setProperty("--backdrop", 'url("assets/' + preset.image + '")');
     byId(preset.image ? "landscapes" : "presets").append(item);
   }
-  for (const [kind, { name }] of Object.entries(catalog)) {
+  const filter = byId("asset-filter");
+  const assets = byId("assets");
+  for (const [kind, { name, group }] of Object.entries(catalog)) {
     const item = button("asset", name, () => {
       const layer = makeLayer(kind);
       scene.layers.push(layer);
@@ -121,8 +141,17 @@ function mountLibrary() {
     thumbnail.className = "asset-art";
     thumbnail.append(art(kind));
     item.prepend(thumbnail);
-    byId("assets").append(item);
+    item.dataset.group = group;
+    assets.append(item);
   }
+  function filterAssets() {
+    for (const item of assets.children) {
+      item.hidden = filter.value !== "all" && item.dataset.group !== filter.value;
+    }
+    assets.scrollTop = 0;
+  }
+  filter.addEventListener("change", filterAssets);
+  filterAssets();
 }
 
 function sceneSettings() {
@@ -247,7 +276,7 @@ byId("remove").addEventListener("click", () => {
   scene.layers = scene.layers.filter((layer) => layer.id !== selected);
   selected = null;
   render();
-  byId("assets").querySelector("button").focus();
+  byId("assets").querySelector("button:not([hidden])").focus();
 });
 
 function notify(message) {
